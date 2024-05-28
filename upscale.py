@@ -13,7 +13,7 @@ OUTPUT_DIR = "/output"
 # Initialize upsample using default values of inference_realesrgan.py in Real-ESRGAN package.
 upsampler = RealESRGANer(
     scale=4,
-    model_path="weights/RealESRGAN_x4plus.pth",
+    model_path="RealESRGAN_x4plus.pth",
     dni_weight=None,
     model=RRDBNet(num_in_ch=3, num_out_ch=3, num_feat=64,
                   num_block=23, num_grow_ch=32, scale=4),
