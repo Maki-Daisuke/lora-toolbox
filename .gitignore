@@ -1,0 +1,13 @@
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# venv directory
+venv/
+
+# VS Code settings
+.vscode/
+
+# PyTorch model files
+*.pth
+
