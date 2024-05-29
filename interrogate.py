@@ -244,6 +244,7 @@ def main():
     predictor = Predictor()
     detected_tags = {}
     for file in reduce(lambda x, y: x + y, [glob.glob(f"{args.input_dir}/*.{i}") for i in ["bmp", "gif", "jpeg", "jpg", "png", "tiff"]]):
+        print(f'Interrogating {file}...')
         image = Image.open(file)
         general_tags, rating, character_tags, general_tags_all = predictor.predict(
             image,
@@ -255,12 +256,21 @@ def main():
         )
 
         with open(output_filename(file, args.extension), "w") as f:
-            at_head = True
-            tags = [f'({k}:{v})' for k, v in
-                    list(character_tags.items()) + list(general_tags_all.items()) if k not in tags_to_learn]
+            tags = []
+            for k, v in list(character_tags.items()) + list(general_tags_all.items()):
+                if k in tags_to_learn:
+                    continue
+                detected_tags[k] = detected_tags.get(k, 0) + 1
+                tags.append(f"({k}:{v:.3f})")
             if trigger_word:
                 tags = [trigger_word] + tags
             print(", ".join(tags), file=f)
+
+    print(f"Detected tags:")
+    sorted = list(detected_tags.items())
+    sorted.sort(key=lambda x: x[1], reverse=True)
+    for k, v in sorted:
+        print(f"{v:4d}: {k}")
 
 
 if __name__ == "__main__":
