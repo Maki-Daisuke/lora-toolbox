@@ -1,2 +1,7 @@
 basicsr
 realesrgan
+huggingface_hub
+numpy
+onnxruntime
+pandas
+pillow
