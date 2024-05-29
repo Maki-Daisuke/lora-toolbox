@@ -7,26 +7,23 @@ import os
 from basicsr.archs.rrdbnet_arch import RRDBNet
 from realesrgan import RealESRGANer
 
-INPUT_DIR = "/input"
-OUTPUT_DIR = "/output"
-
-# Initialize upsample using default values of inference_realesrgan.py in Real-ESRGAN package.
-upsampler = RealESRGANer(
-    scale=4,
-    model_path="RealESRGAN_x4plus.pth",
-    dni_weight=None,
-    model=RRDBNet(num_in_ch=3, num_out_ch=3, num_feat=64,
-                  num_block=23, num_grow_ch=32, scale=4),
-    tile=0,
-    tile_pad=10,
-    pre_pad=0,
-    half=False,
-    gpu_id=None)
-
 
 def main(args):
+    # Initialize upsample using default values of inference_realesrgan.py in Real-ESRGAN package.
+    upsampler = RealESRGANer(
+        scale=4,
+        model_path="RealESRGAN_x4plus.pth",
+        dni_weight=None,
+        model=RRDBNet(num_in_ch=3, num_out_ch=3, num_feat=64,
+                      num_block=23, num_grow_ch=32, scale=4),
+        tile=0,
+        tile_pad=10,
+        pre_pad=0,
+        half=False,
+        device=args.device)
+
     # Get all image files in input directory
-    for img_path in glob.glob(os.path.join(INPUT_DIR, '*.png')) + glob.glob(os.path.join(INPUT_DIR, '*.jpg')):
+    for img_path in glob.glob(os.path.join(args.input_dir, '*.png')) + glob.glob(os.path.join(args.input_dir, '*.jpg')):
         print(f"Upscaling {img_path}...")
         img = cv2.imread(img_path, cv2.IMREAD_UNCHANGED)
         # Get image size
@@ -49,12 +46,17 @@ def main(args):
             img = cv2.resize(img, (new_width, new_height),
                              interpolation=cv2.INTER_CUBIC)
         # Save image
-        cv2.imwrite(os.path.join(OUTPUT_DIR, os.path.basename(img_path)), img)
+        cv2.imwrite(os.path.join(args.output_dir,
+                    os.path.basename(img_path)), img)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
+    parser.add_argument('input_dir', type=str)
+    parser.add_argument('output_dir', type=str)
     parser.add_argument('-s', '--target-size', type=int,
                         default=1024, help='Target size of resized image(s)')
+    parser.add_argument('--device', type=str, default=None,
+                        help='Device used by Torch (e.g. cuda:0)')
     args = parser.parse_args()
     main(args)
