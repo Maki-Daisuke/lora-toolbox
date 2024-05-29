@@ -77,6 +77,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--enable-general-mcut", type=bool, default=False)
     parser.add_argument("--enable-character-mcut", type=bool, default=False)
     parser.add_argument("--extension", type=str, default="txt")
+    parser.add_argument("--trigger-word", type=str, default=None)
+    parser.add_argument("--tags-to-learn", type=str, nargs="*", default=[])
     return parser.parse_args()
 
 
@@ -235,6 +237,10 @@ class Predictor:
 
 def main():
     args = parse_args()
+    trigger_word = args.trigger_word.lower() if args.trigger_word else None
+    tags_to_learn = [tag.lower() for tag in args.tags_to_learn]
+    tags_to_learn.append(trigger_word)
+
     predictor = Predictor()
     detected_tags = {}
     for file in reduce(lambda x, y: x + y, [glob.glob(f"{args.input_dir}/*.{i}") for i in ["bmp", "gif", "jpeg", "jpg", "png", "tiff"]]):
@@ -249,9 +255,12 @@ def main():
         )
 
         with open(output_filename(file, args.extension), "w") as f:
-            tags = general_tags + character_tags.keys()
-            print(", ".join(character_tags.keys()) +
-                  ", " + general_tags, file=f)
+            at_head = True
+            tags = [f'({k}:{v})' for k, v in
+                    list(character_tags.items()) + list(general_tags_all.items()) if k not in tags_to_learn]
+            if trigger_word:
+                tags = [trigger_word] + tags
+            print(", ".join(tags), file=f)
 
 
 if __name__ == "__main__":
