@@ -79,6 +79,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--extension", type=str, default="txt")
     parser.add_argument("--trigger-word", type=str, default=None)
     parser.add_argument("--tags-to-learn", type=str, nargs="*", default=[])
+    parser.add_argument("--weighted-captions", type=bool, default=False)
     return parser.parse_args()
 
 
@@ -261,7 +262,10 @@ def main():
                 if k in tags_to_learn:
                     continue
                 detected_tags[k] = detected_tags.get(k, 0) + 1
-                tags.append(f"({k}:{v:.3f})")
+                if args.weighted_captions:
+                    tags.append(f"({k}:{v:.3f})")
+                else:
+                    tags.append(k)
             if trigger_word:
                 tags = [trigger_word] + tags
             print(", ".join(tags), file=f)
