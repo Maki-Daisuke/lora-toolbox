@@ -148,6 +148,7 @@ class Predictor:
         self.model = model
 
     def prepare_image(self, image):
+        image = image.convert("RGBA")
         target_size = self.model_target_size
 
         canvas = Image.new("RGBA", image.size, (255, 255, 255))
